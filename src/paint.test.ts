@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BRUSH, PAINT_SIZE, isSeamJump, parseBrushSize, strokePlan, uvToCanvas } from './paint';
+import {
+  DEFAULT_BRUSH,
+  PAINT_SIZE,
+  dumpFileName,
+  isSeamJump,
+  parseBrushSize,
+  strokePlan,
+  uvToCanvas,
+} from './paint';
+
+describe('dumpFileName', () => {
+  it('names a frame with the date and time in local time', () => {
+    const date = new Date(2026, 11, 2, 9, 5, 7);
+    expect(dumpFileName('frame', 'sweater', date)).toBe('sweater-frame-sweater-20261202-090507.png');
+  });
+
+  it('names a paint dump after the part', () => {
+    const date = new Date(2026, 0, 31, 23, 59, 0);
+    expect(dumpFileName('paint', 'left-sleeve', date)).toBe('sweater-paint-left-sleeve-20260131-235900.png');
+  });
+});
 
 describe('uvToCanvas', () => {
   it('puts the uv origin at the bottom left of the canvas', () => {

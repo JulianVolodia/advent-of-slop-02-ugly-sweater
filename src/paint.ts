@@ -41,3 +41,12 @@ export function parseBrushSize(value: string): number {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_BRUSH;
 }
+
+// File name for a saved image: sweater-<kind>-<part>-<yyyymmdd-hhmmss>.png, with the time in local time.
+export function dumpFileName(kind: 'frame' | 'paint', part: string, date: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const stamp =
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+    `-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `sweater-${kind}-${part}-${stamp}.png`;
+}

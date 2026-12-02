@@ -29,6 +29,28 @@
       }
       #ui button:hover { background: #0f3b2d; }
       #ui input[type="color"] { width: 2rem; height: 1.6rem; border: 0; padding: 0; background: none; }
+      #ui button:disabled { opacity: 0.5; cursor: wait; }
+      #preview {
+        position: fixed; top: 2.6rem; right: 0.75rem; z-index: 10; width: 15rem;
+        padding: 0.6rem; border-radius: 0.6rem; box-sizing: border-box;
+        background: rgba(246, 236, 214, 0.92); color: #2a0a0c;
+        font: 600 0.8125rem/1.35 system-ui, sans-serif;
+      }
+      #preview h2 { margin: 0 0 0.4rem; font-size: 0.9375rem; }
+      #preview p { margin: 0; }
+      #preview img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 0.3rem; }
+      #preview img[hidden] { display: none; }
+      #ui button#net-svg, #ui button#print-net { background: #0f3b2d; }
+      #net-print { display: none; }
+      @media print {
+        @page { size: A4; margin: 0; }
+        body { background: #fff; overflow: visible; }
+        body > *:not(#net-print) { display: none !important; }
+        #net-print { display: block; }
+        .print-page { width: 210mm; height: 297mm; box-sizing: border-box; padding: 10mm; position: relative; break-after: page; }
+        .print-page svg { display: block; width: 190mm; height: 277mm; }
+        .page-label { position: absolute; left: 10mm; bottom: 3mm; margin: 0; font: 8pt sans-serif; color: #555; }
+      }
     </style>
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
@@ -42,7 +64,18 @@
       <label>Brush <input id="size" type="range" min="4" max="140" value="36" /></label>
       <button id="mode" type="button">Mode: paint</button>
       <button id="clear" type="button">Clear</button>
+      <button id="save-frame" type="button">Save frame</button>
+      <button id="save-paint" type="button">Save paint</button>
+      <button id="generate" type="button">Generate texture + 3MF</button>
+      <button id="net-svg" type="button">Download net (SVG)</button>
+      <button id="print-net" type="button">Print net</button>
     </div>
+    <aside id="preview" aria-label="Last generated texture">
+      <h2>Last generated texture</h2>
+      <p id="preview-empty">Nothing generated yet. Click <strong>Generate texture + 3MF</strong> to bake the texture and download the 3MF model. The last texture will appear here.</p>
+      <img id="preview-img" alt="Last generated texture of the torso and both sleeves" hidden />
+    </aside>
+    <div id="net-print" aria-label="Papercraft net pages"></div>
     <noscript>This page needs JavaScript and WebGL.</noscript>
   </body>
 </html>
