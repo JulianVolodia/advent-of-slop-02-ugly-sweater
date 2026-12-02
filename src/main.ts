@@ -169,7 +169,9 @@ function makeKnitPart(name: string, profile: THREE.Vector2[], position: THREE.Ve
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.copy(position);
-  mesh.rotation.z = rotationZ;
+  // The lathe starts its UV seam facing +Z (the camera). Turning the part half a revolution puts the seam
+  // on the back. Turning by PI first flips the tilt, so the tilt sign is flipped too to keep the shape.
+  mesh.rotation.set(0, Math.PI, -rotationZ);
   return { name, mesh, canvas, ctx, texture, uniforms };
 }
 
