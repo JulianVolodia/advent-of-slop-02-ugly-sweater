@@ -90,26 +90,52 @@ export function netElements(net: Net): string {
       rn,
     ];
     out.push(`<path class="tab" d="${pathOf(tab)} Z"/>`);
-    out.push(`<text class="label" x="${((l0.x + r0.x) / 2).toFixed(2)}" y="${(l0.y - 4).toFixed(2)}">${piece.name}</text>`);
-    out.push(`<text class="glue" x="${(r0.x + TAB_WIDTH / 2).toFixed(2)}" y="${(l0.y + 4).toFixed(2)}">glue</text>`);
+    // "GLUE" runs along the tab, so it is read while the tab is being glued.
+    // The tab is slanted, so its middle is halfway between the seam ends, pushed out by half its width.
+    const tabMid = { x: (r0.x + rn.x) / 2 + TAB_WIDTH / 2, y: (r0.y + rn.y) / 2 };
+    out.push(
+      `<text class="glue" transform="rotate(90 ${tabMid.x.toFixed(2)} ${tabMid.y.toFixed(2)})" ` +
+        `x="${tabMid.x.toFixed(2)}" y="${tabMid.y.toFixed(2)}">GLUE</text>`,
+    );
+    // Name above the piece, and the band numbers in the order they are folded.
+    out.push(`<text class="label" x="${((l0.x + r0.x) / 2).toFixed(2)}" y="${(l0.y - 3).toFixed(2)}">${piece.name}</text>`);
+    for (let i = 0; i < n; i++) {
+      const a = piece.left[i];
+      const b = piece.right[i];
+      const c = piece.left[i + 1];
+      const d = piece.right[i + 1];
+      if (!a || !b || !c || !d) continue;
+      const mid = { x: (a.x + b.x + c.x + d.x) / 4, y: (a.y + b.y + c.y + d.y) / 4 };
+      out.push(`<text class="band" x="${mid.x.toFixed(2)}" y="${(mid.y + 1.5).toFixed(2)}">${i + 1}</text>`);
+    }
   }
   return out.join('\n');
 }
 
 const STYLE = `
-  .cut { fill: none; stroke: #000; stroke-width: 0.4; }
-  .fold { fill: none; stroke: #b8232f; stroke-width: 0.3; stroke-dasharray: 2 1.5; }
-  .tab { fill: #e8e8e8; stroke: #000; stroke-width: 0.4; }
-  .label { font: 4px sans-serif; fill: #000; text-anchor: middle; }
-  .glue { font: 2.5px sans-serif; fill: #555; }
+  .cut { fill: none; stroke: #000; stroke-width: 0.6; stroke-linejoin: round; }
+  .fold { fill: none; stroke: #c0392b; stroke-width: 0.45; stroke-dasharray: 2.5 1.5; }
+  .tab { fill: #dcdcdc; stroke: #000; stroke-width: 0.6; stroke-linejoin: round; }
+  .label { font: bold 5px sans-serif; fill: #000; text-anchor: middle; }
+  .band { font: 4px sans-serif; fill: #888; text-anchor: middle; }
+  .glue { font: 3px sans-serif; fill: #444; text-anchor: middle; letter-spacing: 0.5px; }
+  .legend { font: 3.2px sans-serif; fill: #000; }
 `;
+
+// The title and the key, once on the whole net. Printed tiles show only the net itself.
+function legendElements(net: Net): string {
+  return [
+    `<text class="legend" x="0" y="5">Sweater net, 1:1 scale in millimetres. Solid line: cut. Red dashed line: fold. Grey tab: glue to the inside of the opposite seam. Numbers show the order of the bands.</text>`,
+  ].join('\n');
+}
 
 // A complete SVG document. The viewBox is in millimetres, so the file prints at real size.
 export function netSvg(net: Net, view?: { x: number; y: number; width: number; height: number }): string {
   const v = view ?? { x: 0, y: 0, width: net.width, height: net.height };
+  const title = view ? '' : `\n${legendElements(net)}`;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${v.width}mm" height="${v.height}mm" ` +
-    `viewBox="${v.x} ${v.y} ${v.width} ${v.height}"><style>${STYLE}</style>\n${netElements(net)}\n</svg>`
+    `viewBox="${v.x} ${v.y} ${v.width} ${v.height}"><style>${STYLE}</style>${title}\n${netElements(net)}\n</svg>`
   );
 }
 
