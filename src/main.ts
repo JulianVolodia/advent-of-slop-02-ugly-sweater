@@ -94,16 +94,16 @@ const fragmentShader = /* glsl */ `
     // Each cell gets one of four ugly sweater colours.
     vec2 h = hash2(cid + 7.0);
     vec3 cols[4];
-    cols[0] = vec3(0.72, 0.14, 0.18); // red
-    cols[1] = vec3(0.06, 0.23, 0.18); // green
-    cols[2] = vec3(0.85, 0.66, 0.20); // mustard
-    cols[3] = vec3(0.96, 0.93, 0.84); // cream
+    cols[0] = vec3(0.48, 0.12, 0.18); // burgundy #7b1e2e
+    cols[1] = vec3(0.12, 0.35, 0.27); // forest #1f5a45
+    cols[2] = vec3(0.85, 0.64, 0.23); // mustard #d9a23a
+    cols[3] = vec3(0.95, 0.90, 0.80); // oatmeal #f1e6cc
     int k = int(floor(h.x * 4.0));
     vec3 base = cols[k];
 
     vec3 knit = base * (0.7 + 0.3 * smoothstep(0.0, 0.12, edge));
     float seam = 1.0 - smoothstep(0.0, 0.035, edge);
-    knit = mix(knit, vec3(0.16, 0.04, 0.05), seam);
+    knit = mix(knit, vec3(0.165, 0.06, 0.07), seam); // dark wine seams
 
     vec3 N = normalize(vN);
     float light = mix(1.0, 0.55 + 0.45 * max(dot(N, normalize(vec3(0.3, 0.8, 0.6))), 0.0), uLit);
